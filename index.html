@@ -9,38 +9,55 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>BDO SA — Ciclo Day/Night</title>
 <style>
-:root{color-scheme:dark;--bg:#101722;--panel:#1b2736;--muted:#9eafc3;--white:#f4f7fb}
+:root{color-scheme:dark;--bg:#0c0a18;--panel:#151326;--muted:#b9b0d0;--white:#f7f3ff;--purple:#a855f7;--green:#65e879;--blue:#416bdc}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1c2b40 0%,var(--bg) 58%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--white);display:flex;align-items:center;justify-content:center;padding:20px}
-main{width:min(100%,390px)}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.brand{font-size:12px;letter-spacing:.14em;font-weight:800;color:#c4d1df}
-.live{font-size:10px;letter-spacing:.12em;color:#8ee0b0;font-weight:800}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#30204d 0%,#151126 42%,#0b0a16 100%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--white);display:flex;align-items:center;justify-content:center;padding:18px}
+main{width:min(100%,430px)}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;margin:0 4px 16px;min-height:76px;padding-right:95px}
+.brand{font-size:25px;letter-spacing:-.04em;font-weight:900;color:#fff}
+.brand span{color:#b66bff}
+.tagline{font-size:11px;color:#c7b6df;font-style:italic;margin-top:1px}
+.live{font-size:10px;letter-spacing:.12em;color:#a8efbd;font-weight:800}
 .live:before{content:"";display:inline-block;width:7px;height:7px;background:#69d69a;border-radius:50%;margin:0 7px 1px 0}
-.card{background:rgba(27,39,54,.94);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:23px;box-shadow:0 18px 50px #0005}
-.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--muted)}
-.period{font-size:clamp(34px,10vw,46px);font-weight:900;letter-spacing:.015em;margin:8px 0 2px}
-.timer{font-variant-numeric:tabular-nums;font-size:clamp(42px,12vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.15}
+.spirit{position:absolute;right:0;top:-3px;width:94px;height:90px;filter:drop-shadow(0 7px 10px #0009)}
+.card{position:relative;background:linear-gradient(145deg,rgba(29,24,51,.97),rgba(15,14,30,.97));border:1px solid #7654a2;border-radius:24px;padding:22px 20px;box-shadow:0 18px 50px #0007,0 0 22px #7b3fbb20}
+.eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--muted)}
+.period{font-size:clamp(31px,9vw,42px);font-weight:900;letter-spacing:.015em;margin:8px 0 2px}
+.timer{font-variant-numeric:tabular-nums;font-size:clamp(42px,12vw,55px);font-weight:900;letter-spacing:-.045em;line-height:1.15}
 .day{color:#f2c75c}.night{color:#82b7ff}
-.timer.day{color:#55d66f}.timer.night{color:#285aa8}
-.sub{color:var(--muted);font-size:13px;margin-top:7px}
-.track{height:5px;background:#ffffff16;border-radius:10px;margin:19px 0 22px;overflow:hidden}
-.fill{height:100%;width:0;border-radius:10px;transition:width .5s linear}
-.next{border-top:1px solid #ffffff16;padding-top:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}
-.nextname{font-size:17px;font-weight:800;margin-top:4px}
-.nexttime{text-align:right;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.notify{margin-top:18px;padding-top:17px;border-top:1px solid #ffffff16}
+.timer.day{color:var(--green);text-shadow:0 0 20px #65e87930}.timer.night{color:var(--blue);text-shadow:0 0 20px #416bdc45}
+.sub{color:var(--muted);font-size:12px;margin-top:7px}
+.track{height:9px;background:#ffffff12;border:1px solid #8d70b044;border-radius:20px;margin:20px 0 19px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:20px;transition:width .5s linear;box-shadow:0 0 12px #a855f788}
+.next{border-top:1px solid #ffffff19;padding-top:16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.nextname{font-size:17px;font-weight:850;margin-top:4px}
+.nexttime{text-align:right;font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}
+.notify{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff19}
 .notifyrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.notifytitle{font-size:14px;font-weight:750}
+.notifytitle{font-size:14px;font-weight:800}
 .notifyhint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
-.toggle{border:0;border-radius:999px;padding:10px 14px;background:#30445d;color:#fff;font-weight:800;font-size:12px;white-space:nowrap}
-.toggle.on{background:#246b50}
-footer{text-align:center;color:#8292a6;font-size:11px;margin-top:15px}
+.toggle{border:1px solid #9b59df;border-radius:999px;padding:10px 14px;background:#40205f;color:#fff;font-weight:800;font-size:12px;white-space:nowrap;box-shadow:0 0 15px #9b59df25}
+.toggle.on{background:linear-gradient(90deg,#6d28a8,#a855f7);border-color:#c084fc}
+.bell{color:#c084fc;font-size:17px;margin-right:5px}
+footer{text-align:center;color:#9c91b6;font-size:10px;margin-top:14px}
+@media(max-width:360px){body{padding:12px}.card{padding:18px 15px}.brand{font-size:22px}.spirit{width:82px}.notifyrow{gap:8px}.toggle{padding:9px 10px}}
 </style>
 </head>
 <body>
 <main>
-<header><div class="brand">BLACK DESERT ONLINE · SA</div><div class="live">AO VIVO</div></header>
+<header>
+  <div><div class="brand">BDO <span>Cycle</span></div><div class="tagline">Day &amp; Night Timer</div></div>
+  <div class="live">AO VIVO</div>
+  <svg class="spirit" viewBox="0 0 120 112" role="img" aria-label="Espírito Negro">
+    <path d="M15 49 Q2 28 19 12 Q31 24 42 23 Q60 2 78 22 Q98 22 107 9 Q119 35 104 52 Q113 79 94 91 Q61 108 28 91 Q7 79 15 49Z" fill="#090912" stroke="#b68ad7" stroke-width="3"/>
+    <path d="M47 28 L60 17 L72 29 L60 39Z" fill="#d8c4ed"/><path d="M53 28 L60 23 L66 29 L60 34Z" fill="#181326"/>
+    <path d="M28 57 Q39 47 49 57" fill="none" stroke="#f2d9e8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M72 57 Q83 47 94 57" fill="none" stroke="#f2d9e8" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="42" cy="68" rx="5" ry="3" fill="#ef5364"/><ellipse cx="81" cy="68" rx="5" ry="3" fill="#ef5364"/>
+    <path d="M54 69 Q60 76 67 69 Q66 85 60 85 Q54 82 54 69Z" fill="#e94c61"/>
+    <path d="M28 86 Q14 91 18 103 Q31 110 42 96 M91 87 Q107 91 102 104 Q90 111 79 96" fill="#090912" stroke="#b68ad7" stroke-width="2"/>
+  </svg>
+</header>
 <section class="card">
   <div class="eyebrow">PERÍODO ATUAL</div>
   <div id="period" class="period">—</div>
@@ -53,8 +70,8 @@ footer{text-align:center;color:#8292a6;font-size:11px;margin-top:15px}
   </div>
   <div class="notify">
     <div class="notifyrow">
-      <div><div class="notifytitle">Notificações</div><div class="notifyhint" id="notifyStatus">Avisar 5 minutos antes de cada ciclo.</div></div>
-      <button id="notifyToggle" class="toggle" type="button">Ativar</button>
+      <div><div class="notifytitle"><span class="bell">♟</span> Notificações</div><div class="notifyhint" id="notifyStatus">Avisar 5 minutos antes de cada ciclo.</div></div>
+      <button id="notifyToggle" class="toggle" type="button"><span class="bell">♟</span> Ativar</button>
     </div>
   </div>
 </section>
@@ -69,7 +86,7 @@ let notificationsOn=localStorage.getItem(PREF)==='on';
 function pad(n){return String(n).padStart(2,'0')}
 function clock(ms){let s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`}
 function renderNotify(){
-  $('notifyToggle').textContent=notificationsOn?'Desativar':'Ativar';
+  $('notifyToggle').innerHTML='<span class="bell">♟</span> '+(notificationsOn?'Desativar':'Ativar');
   $('notifyToggle').classList.toggle('on',notificationsOn);
   $('notifyStatus').textContent=notificationsOn?'Ativo · aviso 5 min antes de cada ciclo.':'Avisar 5 minutos antes de cada ciclo.';
 }
@@ -102,7 +119,7 @@ function update(){
   $('next').className='nextname '+(nextIsDay?'day':'night');
   $('until').textContent=clock(left);
   $('fill').style.width=(elapsed/duration*100)+'%';
-  $('fill').style.background=isDay?'#f2c75c':'#82b7ff';
+  $('fill').style.background='linear-gradient(90deg,#8b35d6,#c084fc)';
   if(notificationsOn && 'Notification' in window && Notification.permission==='granted' && left<=5*60000 && left>0){
     const boundaryKey=String(Math.round((now.getTime()+left)/1000));
     if(localStorage.getItem(LAST)!==boundaryKey)sendCycleNotification(nextName,boundaryKey);
