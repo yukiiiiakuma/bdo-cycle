@@ -1,0 +1,18 @@
+{
+  "name": "BDO SA — Ciclo Day/Night",
+  "short_name": "BDO Cycle",
+  "description": "Contador automático dos ciclos Day Time e Night Time do Black Desert Online SA.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101722",
+  "theme_color": "#101722",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
