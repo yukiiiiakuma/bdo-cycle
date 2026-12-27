@@ -21,6 +21,11 @@ header{display:flex;align-items:center;justify-content:space-between;position:re
 .spirit{position:absolute;width:104px;height:102px;right:-2px;top:-2px;filter:drop-shadow(0 7px 10px #0009)}
 .card{background:linear-gradient(145deg,rgba(35,26,57,.97),rgba(20,16,35,.98));border:1px solid #7954a2;border-radius:25px;padding:20px;box-shadow:0 20px 55px #0008,0 0 28px #a855f722}
 .section-label{font-size:10px;letter-spacing:.16em;font-weight:850;color:#b9a9d1;margin-bottom:12px}
+.section-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.section-top .section-label{margin:0}
+.game-clock{flex:none;text-align:right;padding:7px 10px;border:1px solid #b88cdb55;border-radius:12px;background:#a855f714;min-width:104px}
+.game-clock-label{font-size:8px;letter-spacing:.13em;font-weight:850;color:#b9a9d1}
+.game-clock-value{font-size:16px;line-height:1.25;font-weight:900;letter-spacing:.02em;color:#e6c9ff;font-variant-numeric:tabular-nums;margin-top:2px}
 .periods{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .period-card{min-width:0;padding:15px 12px 14px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff15;position:relative;overflow:hidden}
 .period-card.active{background:linear-gradient(150deg,#ffffff12,#ffffff05);border-color:#a66bd4;box-shadow:inset 0 0 22px #a855f719}
@@ -67,7 +72,7 @@ footer{text-align:center;color:#9f91b6;font-size:10px;margin-top:13px}
  </svg>
 </header>
 <section class="card">
- <div class="section-label">CICLO ATUAL</div>
+ <div class="section-top"><div class="section-label">CICLO ATUAL</div><div class="game-clock" aria-label="Horário atual dentro do jogo"><div class="game-clock-label">GAME TIME</div><div class="game-clock-value" id="gameTime">07:00 AM</div></div></div>
  <div class="periods">
   <div class="period-card" id="dayCard">
    <div class="period-name">DAY TIME</div>
@@ -114,10 +119,25 @@ async function sendCycleNotification(nextName,boundaryKey){
  const options={body:'Prepare-se! O próximo ciclo do BDO SA está chegando.',icon:'./icon.svg',badge:'./icon.svg',tag:'bdo-cycle-'+boundaryKey,renotify:false};
  try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(title,options)}else if('Notification'in window){new Notification(title,options)}localStorage.setItem(LAST,boundaryKey)}catch(e){console.warn('Não foi possível mostrar a notificação.',e)}
 }
+function gameTime(phase){
+ let gameMinutes;
+ if(phase<DAY){
+  gameMinutes=7*60+(phase/DAY)*15*60;
+ }else{
+  gameMinutes=22*60+((phase-DAY)/NIGHT)*9*60;
+ }
+ const total=Math.floor(gameMinutes)%1440;
+ const hour=Math.floor(total/60);
+ const minute=total%60;
+ const suffix=hour>=12?'PM':'AM';
+ const hour12=hour%12||12;
+ return `${pad(hour12)}:${pad(minute)} ${suffix}`;
+}
 function update(){
  const now=new Date();
  const minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60+now.getMilliseconds()/60000;
  const phase=((minute-DAY_ANCHOR)%CYCLE+CYCLE)%CYCLE;
+ $('gameTime').textContent=gameTime(phase);
  const isDay=phase<DAY;
  const duration=(isDay?DAY:NIGHT)*60000;
  const elapsed=(isDay?phase:phase-DAY)*60000;
