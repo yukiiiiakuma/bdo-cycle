@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101722">
+<meta name="description" content="Acompanhe em tempo real os períodos Day Time e Night Time do Black Desert Online SA.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>BDO SA — Ciclo Day/Night</title>
+<style>
+:root{color-scheme:dark;--bg:#101722;--panel:#1b2736;--muted:#9eafc3;--white:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1c2b40 0%,var(--bg) 58%);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--white);display:flex;align-items:center;justify-content:center;padding:20px}
+main{width:min(100%,390px)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.brand{font-size:12px;letter-spacing:.14em;font-weight:800;color:#c4d1df}
+.live{font-size:10px;letter-spacing:.12em;color:#8ee0b0;font-weight:800}
+.live:before{content:"";display:inline-block;width:7px;height:7px;background:#69d69a;border-radius:50%;margin:0 7px 1px 0}
+.card{background:rgba(27,39,54,.94);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:23px;box-shadow:0 18px 50px #0005}
+.eyebrow{font-size:11px;letter-spacing:.16em;font-weight:800;color:var(--muted)}
+.period{font-size:clamp(34px,10vw,46px);font-weight:900;letter-spacing:.015em;margin:8px 0 2px}
+.timer{font-variant-numeric:tabular-nums;font-size:clamp(42px,12vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.15}
+.day{color:#f2c75c}.night{color:#82b7ff}
+.sub{color:var(--muted);font-size:13px;margin-top:7px}
+.track{height:5px;background:#ffffff16;border-radius:10px;margin:19px 0 22px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:10px;transition:width .5s linear}
+.next{border-top:1px solid #ffffff16;padding-top:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.nextname{font-size:17px;font-weight:800;margin-top:4px}
+.nexttime{text-align:right;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+footer{text-align:center;color:#8292a6;font-size:11px;margin-top:15px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">BLACK DESERT ONLINE · SA</div><div class="live">AO VIVO</div></header>
+<section class="card">
+  <div class="eyebrow">PERÍODO ATUAL</div>
+  <div id="period" class="period">—</div>
+  <div id="remaining" class="timer">00:00:00</div>
+  <div class="sub">Tempo restante deste período</div>
+  <div class="track"><div id="fill" class="fill"></div></div>
+  <div class="next">
+    <div><div class="eyebrow">PRÓXIMO PERÍODO</div><div id="next" class="nextname">—</div></div>
+    <div><div id="until" class="nexttime">00:00:00</div><div class="sub" style="margin-top:2px">Começa em</div></div>
+  </div>
+</section>
+<footer>Horário de Brasília · Atualiza automaticamente</footer>
+</main>
+<script>
+const DAY=200, NIGHT=40, CYCLE=240, DAY_ANCHOR=80;
+const $=id=>document.getElementById(id);
+function pad(n){return String(n).padStart(2,'0')}
+function clock(ms){let s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`}
+function update(){
+  const now=new Date();
+  const minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60+now.getMilliseconds()/60000;
+  let phase=((minute-DAY_ANCHOR)%CYCLE+CYCLE)%CYCLE;
+  const isDay=phase<DAY;
+  const duration=(isDay?DAY:NIGHT)*60000;
+  const elapsed=(isDay?phase:phase-DAY)*60000;
+  const left=duration-elapsed;
+  const nextIsDay=!isDay;
+  $('period').textContent=isDay?'DAY TIME':'NIGHT TIME';
+  $('period').className='period '+(isDay?'day':'night');
+  $('remaining').textContent=clock(left);
+  $('next').textContent=nextIsDay?'DAY TIME':'NIGHT TIME';
+  $('next').className='nextname '+(nextIsDay?'day':'night');
+  $('until').textContent=clock(left);
+  $('fill').style.width=(elapsed/duration*100)+'%';
+  $('fill').style.background=isDay?'#f2c75c':'#82b7ff';
+}
+update();setInterval(update,250);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
