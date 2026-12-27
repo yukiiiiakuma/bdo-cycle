@@ -70,8 +70,8 @@ footer{text-align:center;color:#9c91b6;font-size:10px;margin-top:14px}
   </div>
   <div class="notify">
     <div class="notifyrow">
-      <div><div class="notifytitle"><span class="bell">♟</span> Notificações</div><div class="notifyhint" id="notifyStatus">Avisar 5 minutos antes de cada ciclo.</div></div>
-      <button id="notifyToggle" class="toggle" type="button"><span class="bell">♟</span> Ativar</button>
+      <div><div class="notifytitle"><span class="bell"><svg class="bell" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22Zm7-5-1.7-2.1V10a5.3 5.3 0 0 0-4.2-5.2V4a1.1 1.1 0 1 0-2.2 0v.8A5.3 5.3 0 0 0 6.7 10v4.9L5 17v1h14v-1Z"/></svg></span> Notificações</div><div class="notifyhint" id="notifyStatus">Avisar 5 minutos antes de cada ciclo.</div></div>
+      <button id="notifyToggle" class="toggle" type="button"><span class="bell"><svg class="bell" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22Zm7-5-1.7-2.1V10a5.3 5.3 0 0 0-4.2-5.2V4a1.1 1.1 0 1 0-2.2 0v.8A5.3 5.3 0 0 0 6.7 10v4.9L5 17v1h14v-1Z"/></svg></span> Ativar</button>
     </div>
   </div>
 </section>
@@ -86,7 +86,7 @@ let notificationsOn=localStorage.getItem(PREF)==='on';
 function pad(n){return String(n).padStart(2,'0')}
 function clock(ms){let s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`}
 function renderNotify(){
-  $('notifyToggle').innerHTML='<span class="bell">♟</span> '+(notificationsOn?'Desativar':'Ativar');
+  $('notifyToggle').innerHTML='<span class="bell"><svg class="bell" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.2 2.2 0 0 0 2.2-2.2H9.8A2.2 2.2 0 0 0 12 22Zm7-5-1.7-2.1V10a5.3 5.3 0 0 0-4.2-5.2V4a1.1 1.1 0 1 0-2.2 0v.8A5.3 5.3 0 0 0 6.7 10v4.9L5 17v1h14v-1Z"/></svg></span> '+(notificationsOn?'Desativar':'Ativar');
   $('notifyToggle').classList.toggle('on',notificationsOn);
   $('notifyStatus').textContent=notificationsOn?'Ativo · aviso 5 min antes de cada ciclo.':'Avisar 5 minutos antes de cada ciclo.';
 }
