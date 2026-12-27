@@ -28,6 +28,12 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .next{border-top:1px solid #ffffff16;padding-top:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .nextname{font-size:17px;font-weight:800;margin-top:4px}
 .nexttime{text-align:right;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.notify{margin-top:18px;padding-top:17px;border-top:1px solid #ffffff16}
+.notifyrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notifytitle{font-size:14px;font-weight:750}
+.notifyhint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+.toggle{border:0;border-radius:999px;padding:10px 14px;background:#30445d;color:#fff;font-weight:800;font-size:12px;white-space:nowrap}
+.toggle.on{background:#246b50}
 footer{text-align:center;color:#8292a6;font-size:11px;margin-top:15px}
 </style>
 </head>
@@ -44,14 +50,39 @@ footer{text-align:center;color:#8292a6;font-size:11px;margin-top:15px}
     <div><div class="eyebrow">PRÓXIMO PERÍODO</div><div id="next" class="nextname">—</div></div>
     <div><div id="until" class="nexttime">00:00:00</div><div class="sub" style="margin-top:2px">Começa em</div></div>
   </div>
+  <div class="notify">
+    <div class="notifyrow">
+      <div><div class="notifytitle">Notificações</div><div class="notifyhint" id="notifyStatus">Avisar 5 minutos antes de cada ciclo.</div></div>
+      <button id="notifyToggle" class="toggle" type="button">Ativar</button>
+    </div>
+  </div>
 </section>
 <footer>Horário de Brasília · Atualiza automaticamente</footer>
 </main>
 <script>
 const DAY=200, NIGHT=40, CYCLE=240, DAY_ANCHOR=80;
 const $=id=>document.getElementById(id);
+const PREF='bdo-cycle-notifications';
+const LAST='bdo-cycle-last-notified';
+let notificationsOn=localStorage.getItem(PREF)==='on';
 function pad(n){return String(n).padStart(2,'0')}
 function clock(ms){let s=Math.max(0,Math.ceil(ms/1000));return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s%3600/60))}:${pad(s%60)}`}
+function renderNotify(){
+  $('notifyToggle').textContent=notificationsOn?'Desativar':'Ativar';
+  $('notifyToggle').classList.toggle('on',notificationsOn);
+  $('notifyStatus').textContent=notificationsOn?'Ativo · aviso 5 min antes de cada ciclo.':'Avisar 5 minutos antes de cada ciclo.';
+}
+async function sendCycleNotification(nextName,boundaryKey){
+  const title=nextName==='DAY TIME'?'☀️ Day Time começa em 5 minutos':'🌙 Night Time começa em 5 minutos';
+  const options={body:'Prepare-se! O próximo ciclo do BDO SA está chegando.',icon:'./icon.svg',badge:'./icon.svg',tag:'bdo-cycle-'+boundaryKey,renotify:false};
+  try{
+    if('serviceWorker' in navigator){
+      const reg=await navigator.serviceWorker.ready;
+      await reg.showNotification(title,options);
+    }else if('Notification' in window){new Notification(title,options)}
+    localStorage.setItem(LAST,boundaryKey);
+  }catch(e){console.warn('Não foi possível mostrar a notificação.',e)}
+}
 function update(){
   const now=new Date();
   const minute=now.getHours()*60+now.getMinutes()+now.getSeconds()/60+now.getMilliseconds()/60000;
@@ -61,16 +92,35 @@ function update(){
   const elapsed=(isDay?phase:phase-DAY)*60000;
   const left=duration-elapsed;
   const nextIsDay=!isDay;
+  const nextName=nextIsDay?'DAY TIME':'NIGHT TIME';
   $('period').textContent=isDay?'DAY TIME':'NIGHT TIME';
   $('period').className='period '+(isDay?'day':'night');
   $('remaining').textContent=clock(left);
-  $('next').textContent=nextIsDay?'DAY TIME':'NIGHT TIME';
+  $('next').textContent=nextName;
   $('next').className='nextname '+(nextIsDay?'day':'night');
   $('until').textContent=clock(left);
   $('fill').style.width=(elapsed/duration*100)+'%';
   $('fill').style.background=isDay?'#f2c75c':'#82b7ff';
+  if(notificationsOn && 'Notification' in window && Notification.permission==='granted' && left<=5*60000 && left>0){
+    const boundaryKey=String(Math.round((now.getTime()+left)/1000));
+    if(localStorage.getItem(LAST)!==boundaryKey)sendCycleNotification(nextName,boundaryKey);
+  }
 }
-update();setInterval(update,250);
+$('notifyToggle').addEventListener('click',async()=>{
+  if(notificationsOn){
+    notificationsOn=false;localStorage.setItem(PREF,'off');renderNotify();return;
+  }
+  if(!('Notification' in window)){
+    $('notifyStatus').textContent='Este navegador não oferece suporte a notificações.';return;
+  }
+  const permission=await Notification.requestPermission();
+  if(permission==='granted'){
+    notificationsOn=true;localStorage.setItem(PREF,'on');renderNotify();update();
+  }else{
+    $('notifyStatus').textContent='Permissão negada. Ative as notificações nas configurações do Chrome.';
+  }
+});
+renderNotify();update();setInterval(update,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
