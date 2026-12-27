@@ -22,6 +22,7 @@ header{display:flex;justify-content:space-between;align-items:center;margin-bott
 .period{font-size:clamp(34px,10vw,46px);font-weight:900;letter-spacing:.015em;margin:8px 0 2px}
 .timer{font-variant-numeric:tabular-nums;font-size:clamp(42px,12vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.15}
 .day{color:#f2c75c}.night{color:#82b7ff}
+.timer.day{color:#55d66f}.timer.night{color:#285aa8}
 .sub{color:var(--muted);font-size:13px;margin-top:7px}
 .track{height:5px;background:#ffffff16;border-radius:10px;margin:19px 0 22px;overflow:hidden}
 .fill{height:100%;width:0;border-radius:10px;transition:width .5s linear}
@@ -96,6 +97,7 @@ function update(){
   $('period').textContent=isDay?'DAY TIME':'NIGHT TIME';
   $('period').className='period '+(isDay?'day':'night');
   $('remaining').textContent=clock(left);
+  $('remaining').className='timer '+(isDay?'day':'night');
   $('next').textContent=nextName;
   $('next').className='nextname '+(nextIsDay?'day':'night');
   $('until').textContent=clock(left);
